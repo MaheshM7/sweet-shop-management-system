@@ -8,25 +8,27 @@ import PlaceOrder from "./pages/PlaceOrder/PlaceOrder";
 import Footer from './components/Footer/Footer.jsx'
 import LoginPopup from "./components/LoginPopup/LoginPopup.jsx";
 import MyOrders from "./pages/MyOrders/MyOrders.jsx";
+import AdminDashboard from "./pages/Admin/AdminDashboard.jsx"; // Imported
 
 const App = () => {
 
-  const [showLogin,setShowLoging] = useState(false);
+  const [showLogin, setShowLoging] = useState(false);
 
   return (
     <>
-    {showLogin?<LoginPopup setShowLoging={setShowLoging} />:<></>}
-    <div className="app">
-      <Navbar setShowLoging={setShowLoging} />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/order" element={<PlaceOrder />} />
-        <Route path="/verify" element={<Verify/>}/>
-        <Route path="/myorders" element={<MyOrders/>} />
-      </Routes>
-    </div>
-    <Footer/> 
+      {showLogin ? <LoginPopup setShowLoging={setShowLoging} /> : <></>}
+      <div className="app">
+        <Navbar setShowLoging={setShowLoging} />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/order" element={<PlaceOrder />} />
+          <Route path="/verify" element={<Verify />} />
+          <Route path="/myorders" element={<MyOrders />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+        </Routes>
+      </div>
+      <Footer />
     </>
   );
 };

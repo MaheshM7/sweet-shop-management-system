@@ -1,32 +1,71 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
 
-*{
+:root {
+  --primary-color: #ff3e6c; /* Vibrant Pink/Red */
+  --secondary-color: #535665;
+  --accent-color: #ff9f43;
+  --background-color: #fcfcfc;
+  --card-bg: #ffffff;
+  --text-primary: #2d3436;
+  --text-secondary: #636e72;
+  --border-radius: 12px;
+  --box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+* {
   padding: 0;
   margin: 0;
   box-sizing: border-box;
-  font-family: Outfit;
+  font-family: 'Outfit', sans-serif;
   scroll-behavior: smooth;
 }
 
-body{
+body {
   min-height: 100vh;
+  background-color: var(--background-color);
+  color: var(--text-primary);
 }
 
-a{
+a {
   text-decoration: none;
   color: inherit;
+  transition: 0.3s;
 }
 
-.app{
-  width: 80%;
-  margin: auto;
+.app {
+  width: 85%;
+  margin: 0 auto;
+  padding: 20px 0;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+/* Common Utilities */
+.flex-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 @keyframes fadeIn {
-  0%{
-    opacity:0;
-  }
-  100%{
-    opacity:1;
-  }
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Form Inputs */
+input, textarea, select {
+  padding: 12px;
+  border: 1px solid #dfe6e9;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.3s;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--primary-color);
+  outline: none;
 }

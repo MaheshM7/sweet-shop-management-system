@@ -7,19 +7,20 @@ import { StoreContext } from "../../context/StoreContext";
 const Navbar = ({ setShowLoging }) => {
   const [menu, setMenu] = useState("menu");
 
-  const { getTotalCartAmount, token, setToken } = useContext(StoreContext);
+  const { getTotalCartAmount, token, setToken, role } = useContext(StoreContext); // Added role
 
   const navigate = useNavigate();
 
   const logout = () => {
     localStorage.removeItem("token");
+    localStorage.removeItem("role"); // Clear role
     setToken("");
     navigate("/");
   };
 
   return (
     <div className="navbar">
-      <Link to="/">
+      <Link to="/" className="navbar-logo-link">
         <img src={assets.logo} alt="" className="logo" />
       </Link>
       <ul className="navbar-menu">
@@ -30,19 +31,17 @@ const Navbar = ({ setShowLoging }) => {
         >
           home
         </Link>
+        {role === "admin" && (
+          <Link to="/admin" onClick={() => setMenu("admin")} className={menu === "admin" ? "active" : ""}>
+            Admin Panel
+          </Link>
+        )}
         <a
-          href="#explore-menu"
+          href="#sweets-list"
           onClick={() => setMenu("menu")}
           className={menu === "menu" ? "active" : ""}
         >
-          menu
-        </a>
-        <a
-          href="#app-download"
-          onClick={() => setMenu("mobile-app")}
-          className={menu === "mobile-app" ? "active" : ""}
-        >
-          mobile-app
+          sweets
         </a>
         <a
           href="#footer"
@@ -54,8 +53,6 @@ const Navbar = ({ setShowLoging }) => {
       </ul>
 
       <div className="navbar-right">
-        <img src={assets.search_icon} alt="" />
-
         <div className="navbar-search-icon">
           <Link to="/cart">
             <img src={assets.basket_icon} alt="" />

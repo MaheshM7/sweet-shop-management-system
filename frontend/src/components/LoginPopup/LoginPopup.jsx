@@ -6,40 +6,41 @@ import axios from "axios";
 
 const LoginPopup = ({ setShowLoging }) => {
 
-  const {url,token,setToken} = useContext(StoreContext)
+  const { url, test, token, setToken, setRole } = useContext(StoreContext)
 
-
-  const [currentState, setCurrentState] = useState("Login");
+  const [currentState, setCurrentState] = useState("Login")
   const [data, setData] = useState({
     name: "",
     email: "",
-    password: "",
-  });
+    password: ""
+  })
 
   const onChangeHandler = (event) => {
     const name = event.target.name;
     const value = event.target.value;
-    setData((data) => ({ ...data, [name]: value }));
-  };
+    setData(data => ({ ...data, [name]: value }))
+  }
 
-  const onLogin = async (event) =>{
+  const onLogin = async (event) => {
     event.preventDefault();
     let newUrl = url;
-    if(currentState=="Login"){
-      newUrl += "/api/user/login"
+    if (currentState === "Login") {
+      newUrl += "/api/auth/login"
     }
-    else{
-      newUrl += "/api/user/register"
+    else {
+      newUrl += "/api/auth/register"
     }
 
-    const response = await axios.post(newUrl,data);
+    const response = await axios.post(newUrl, data);
 
-    if(response.data.success){
+    if (response.data.success) {
       setToken(response.data.token);
-      localStorage.setItem("token",response.data.token);
+      setRole(response.data.role); // Set role
+      localStorage.setItem("token", response.data.token);
+      localStorage.setItem("role", response.data.role); // Store role
       setShowLoging(false);
     }
-    else{
+    else {
       console.log(response.data);
       alert(response.data.message || "An error occured");
     }

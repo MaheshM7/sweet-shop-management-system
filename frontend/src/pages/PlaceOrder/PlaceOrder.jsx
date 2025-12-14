@@ -5,7 +5,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 const PlaceOrder = () => {
-  const { getTotalCartAmount, token, food_list, cartItems, url } =
+  const { getTotalCartAmount, token, sweets_list, cartItems, url, setCartItems, fetchSweetsList } =
     useContext(StoreContext);
 
   const [data, setData] = useState({
@@ -29,38 +29,53 @@ const PlaceOrder = () => {
   const placeOrder = async (event) => {
     event.preventDefault();
     let orderItems = [];
-    food_list.map((item) => {
-      if (cartItems[item._id] > 0) {
+    sweets_list.map((item) => {
+      // Safety check for cartItems
+      if (cartItems && cartItems[item._id] > 0) {
         let itemInfo = item;
         itemInfo["quantity"] = cartItems[item._id];
         orderItems.push(itemInfo);
       }
     });
+
+    if (orderItems.length === 0) {
+      alert("Cart is empty");
+      return;
+    }
+
     let orderData = {
       address: data,
       items: orderItems,
       amount: getTotalCartAmount() + 2,
     };
-    let response = await axios.post(url + "/api/order/place", orderData, {
-      headers: { token },
-    });
-    if (response.data.success) {
-      const { session_url } = response.data;
-      window.location.replace(session_url);
-    } else {
-      alert("error");
+
+    try {
+      let response = await axios.post(url + "/api/order/place", orderData, {
+        headers: { token },
+      });
+      if (response.data.success) {
+        setCartItems({}); // Clear frontend cart
+        await fetchSweetsList(); // Refresh stock data
+        alert("Purchase Successful!");
+        navigate("/myorders");
+      } else {
+        alert(response.data.message || "Error placing order");
+      }
+    } catch (error) {
+      console.log(error);
+      alert("Error processing request");
     }
   };
 
   const navigate = useNavigate();
-  useEffect(()=>{
-    if(!token){
+  useEffect(() => {
+    if (!token) {
       navigate("/cart");
     }
-    else if(getTotalCartAmount()===0){
+    else if (getTotalCartAmount() === 0) {
       navigate("/cart");
     }
-  },[token])
+  }, [token])
 
   return (
     <form onSubmit={placeOrder} className="place-order">

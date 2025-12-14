@@ -5,54 +5,41 @@ import Stripe from "stripe";
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 const placeOrder = async (req, res) => {
-  const frontend_url = "http://localhost:5174";
-
   try {
+    const userId = req.userId;
+    const { items, amount, address } = req.body;
+
+    // 1. Check stock and decrement
+    for (const item of items) {
+      const sweet = await import("../models/sweetModel.js").then(m => m.default.findById(item._id));
+      if (!sweet || sweet.quantity < item.quantity) {
+        return res.json({ success: false, message: `Insufficient stock for ${item.name}` });
+      }
+      sweet.quantity -= item.quantity;
+      await sweet.save();
+    }
+
+    // 2. Create Order
     const newOrder = new orderModel({
-      userId: req.body.userId,
-      items: req.body.items,
-      amount: req.body.amount,
-      address: req.body.address,
+      userId: userId,
+      items: items,
+      amount: amount,
+      address: address || { firstName: "Counter", lastName: "Purchase" }, // Default if not provided
+      payment: true, // Auto-paid for simple flow
+      status: "Food Processing"
     });
-
     await newOrder.save();
-    await userModel.findByIdAndUpdate(req.body.userId, { cartData: {} });
 
-    const line_items = req.body.items.map((item) => ({
-      price_data: {
-        currency: "usd",
-        product_data: {
-          name: item.name,
-        },
-        unit_amount: item.price * 100,
-      },
-      quantity: item.quantity,
-    }));
+    // 3. Clear Cart
+    await userModel.findByIdAndUpdate(userId, { cartData: {} });
 
-    line_items.push({
-      price_data: {
-        currency: "usd",
-        product_data: {
-          name: "Delivery Charges",
-        },
-        unit_amount: 2 * 100,
-      },
-      quantity: 1,
-    });
+    res.json({ success: true, message: "Purchase Successful!" });
 
-    const session = await stripe.checkout.sessions.create({
-      line_items: line_items,
-      mode: "payment",
-      success_url: `${frontend_url}/verify?success=true&order&orderId=${newOrder._id}`,
-      cancel_url: `${frontend_url}/verify?success=false&order&orderId=${newOrder._id}`,
-    });
-
-    return res.json({ success: true, session_url: session.url });
   } catch (error) {
-    console.error("Error in placeOrder:", error);
-    return res.json({ success: false, message: error.message || "Error" });
+    console.error(error);
+    res.json({ success: false, message: "Error" });
   }
-};
+}
 
 const verifyOrder = async (req, res) => {
   const { orderId, success } = req.body;
@@ -74,7 +61,7 @@ const verifyOrder = async (req, res) => {
 
 const userOrders = async (req, res) => {
   try {
-    const orders = await orderModel.find({ userId: req.body.userId });
+    const orders = await orderModel.find({ userId: req.userId });
     res.json({ success: true, data: orders });
   } catch (error) {
     console.log(error);

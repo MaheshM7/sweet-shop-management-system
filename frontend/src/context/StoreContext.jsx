@@ -8,14 +8,18 @@ const StoreContextProvider = (props) => {
   const [cartItems, setCartItems] = useState({});
   const url = "http://localhost:4000";
   const [token, setToken] = useState("");
-  const [food_list, setFoodList] = useState([]);
+  const [role, setRole] = useState(""); // Add role state
+  const [sweets_list, setSweetsList] = useState([]); // Add sweets list
 
   const addToCart = async (itemId) => {
-    if (!cartItems[itemId]) {
-      setCartItems((prev) => ({ ...prev, [itemId]: 1 }));
-    } else {
-      setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] + 1 }));
-    }
+    setCartItems((prev) => {
+      const current = prev || {};
+      if (!current[itemId]) {
+        return { ...current, [itemId]: 1 };
+      } else {
+        return { ...current, [itemId]: current[itemId] + 1 };
+      }
+    });
     if (token) {
       await axios.post(
         url + "/api/cart/add",
@@ -26,7 +30,10 @@ const StoreContextProvider = (props) => {
   };
 
   const removeFromCart = async (itemId) => {
-    setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] - 1 }));
+    setCartItems((prev) => {
+      const current = prev || {};
+      return { ...current, [itemId]: (current[itemId] || 1) - 1 };
+    });
     if (token) {
       await axios.post(
         url + "/api/cart/remove",
@@ -36,40 +43,67 @@ const StoreContextProvider = (props) => {
     }
   };
 
+  // Purchase sweet specific logic if needed, or reuse cart?
+  // Requirement says "Purchase button... decreasing its quantity".
+  // If we use the cart system, we might need to integrate it.
+  // For this specific requirement, maybe a direct "Purchase" action on the sweet card?
+  const purchaseSweet = async (sweetId) => {
+    if (token) {
+      const response = await axios.post(url + `/api/sweets/${sweetId}/purchase`, {}, { headers: { token } });
+      if (response.data.success) {
+        await fetchSweetsList(); // Refresh stock
+        alert("Purchase successful!");
+      } else {
+        alert(response.data.message);
+      }
+    } else {
+      alert("Please login to purchase");
+    }
+  }
+
+
   const getTotalCartAmount = () => {
     let totalAmount = 0;
+    // Safety check
+    if (!cartItems) return 0;
+
     for (const item in cartItems) {
       if (cartItems[item] > 0) {
-        let itemInfo = food_list.find((product) => product._id === item);
-        totalAmount += itemInfo.price * cartItems[item];
+        let itemInfo = food_list.find((product) => product._id === item) || sweets_list.find((s) => s._id === item);
+        if (itemInfo) totalAmount += itemInfo.price * cartItems[item];
       }
     }
     return totalAmount;
   };
 
-  const fetchFoodList = async () => {
-    const response = await axios.get(url + "/api/food/list");
-    setFoodList(response.data.data);
-  };
+  const fetchSweetsList = async () => {
+    const response = await axios.get(url + "/api/sweets/list");
+    if (response.data.success) {
+      setSweetsList(response.data.data);
+    }
+  }
 
-  const loadCartData = async (token) =>{
-    const response = await axios.post(url+"/api/cart/get",{},{headers:{token}});
-    setCartItems(response.data.cartData);
+  const loadCartData = async (token) => {
+    const response = await axios.post(url + "/api/cart/get", {}, { headers: { token } });
+    setCartItems(response.data.cartData || {});
   }
 
   useEffect(() => {
     async function loadData() {
-      await fetchFoodList();
+      await fetchSweetsList();
       if (localStorage.getItem("token")) {
         setToken(localStorage.getItem("token"));
+        const storedRole = localStorage.getItem("role"); // Load role
+        if (storedRole) setRole(storedRole);
         await loadCartData(localStorage.getItem("token"))
       }
     }
     loadData();
   }, []);
 
+
   const contextValue = {
-    food_list,
+    sweets_list,
     cartItems,
     setCartItems,
     addToCart,
@@ -78,6 +112,10 @@ const StoreContextProvider = (props) => {
     url,
     token,
     setToken,
+    role,
+    setRole,
+    purchaseSweet,
+    fetchSweetsList
   };
 
   return (
